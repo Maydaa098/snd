@@ -10,6 +10,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { navigateToEditor } from "@/lib/offline-routing";
 import {
   documentTotals,
   formatCurrency,
@@ -44,7 +45,7 @@ export default function DashboardPage() {
       vatRate: settings.defaultVatRate,
       terms: settings.defaultTerms,
     });
-    router.push(`/quotes/${q.id}`);
+    navigateToEditor(router, `/quotes/${q.id}`);
   }
 
   function createInvoice() {
@@ -58,7 +59,7 @@ export default function DashboardPage() {
       terms: settings.defaultTerms,
       amountPaid: 0,
     });
-    router.push(`/invoices/${inv.id}`);
+    navigateToEditor(router, `/invoices/${inv.id}`);
   }
 
   const cur = settings.currencySymbol;

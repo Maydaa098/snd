@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Download, Printer, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
+import { navigateToEditor, useEditorRouteId } from "@/lib/offline-routing";
 import type { DocStatus } from "@/lib/types";
 import { documentTotals, formatCurrency } from "@/lib/calc";
 import { downloadElementAsPdf } from "@/lib/pdf";
@@ -30,9 +31,8 @@ import {
 const NONE = "__none__";
 
 export default function QuoteEditorPage() {
-  const params = useParams<{ id: string }>();
   const router = useRouter();
-  const id = params.id;
+  const id = useEditorRouteId("quotes");
 
   const quote = useStore((s) => s.quotes.find((q) => q.id === id));
   const clients = useStore((s) => s.clients);
@@ -73,7 +73,7 @@ export default function QuoteEditorPage() {
     const inv = invoiceFromQuote(quote!.id);
     if (inv) {
       toast.success(`Created invoice ${inv.number}`);
-      router.push(`/invoices/${inv.id}`);
+      navigateToEditor(router, `/invoices/${inv.id}`);
     }
   }
 
