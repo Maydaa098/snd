@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
+import { navigateToEditor } from "@/lib/offline-routing";
 import type { InvoiceStatus } from "@/lib/types";
 import {
   documentTotals,
@@ -65,7 +66,7 @@ export default function InvoicesPage() {
       terms: settings.defaultTerms,
       amountPaid: 0,
     });
-    router.push(`/invoices/${inv.id}`);
+    navigateToEditor(router, `/invoices/${inv.id}`);
   }
 
   return (
@@ -109,13 +110,19 @@ export default function InvoicesPage() {
                     <TableRow
                       key={inv.id}
                       className="cursor-pointer"
-                      onClick={() => router.push(`/invoices/${inv.id}`)}
+                      onClick={() =>
+                        navigateToEditor(router, `/invoices/${inv.id}`)
+                      }
                     >
                       <TableCell className="font-mono font-medium">
                         <Link
                           href={`/invoices/${inv.id}`}
                           className="hover:underline"
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            navigateToEditor(router, `/invoices/${inv.id}`);
+                          }}
                         >
                           {inv.number}
                         </Link>

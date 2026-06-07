@@ -1,8 +1,10 @@
-const CACHE = "snd-cache-v2";
+const CACHE = "snd-cache-v3";
 const APP_SHELL = [
   "/",
   "/quotes",
+  "/quotes/__offline_shell__",
   "/invoices",
+  "/invoices/__offline_shell__",
   "/clients",
   "/projects",
   "/fleet",
@@ -66,6 +68,7 @@ async function cacheFirst(request) {
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
+  const url = new URL(request.url);
 
   try {
     const response = await fetch(request);
@@ -77,7 +80,26 @@ async function networkFirst(request) {
     const cached = await cache.match(request);
     if (cached) return cached;
 
+    const pathnameCached = await cache.match(url.pathname);
+    if (pathnameCached) return pathnameCached;
+
     if (request.mode === "navigate") {
+      if (url.pathname.startsWith("/quotes/")) {
+        return (
+          cache.match("/quotes/__offline_shell__") ||
+          cache.match("/quotes") ||
+          Response.error()
+        );
+      }
+
+      if (url.pathname.startsWith("/invoices/")) {
+        return (
+          cache.match("/invoices/__offline_shell__") ||
+          cache.match("/invoices") ||
+          Response.error()
+        );
+      }
+
       return cache.match("/") || Response.error();
     }
 

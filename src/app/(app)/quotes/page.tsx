@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, FileText, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
+import { navigateToEditor } from "@/lib/offline-routing";
 import type { DocStatus } from "@/lib/types";
 import { documentTotals, formatCurrency, formatDate, todayISO, addDaysISO } from "@/lib/calc";
 import { PageContainer, PageHeader } from "@/components/page";
@@ -60,7 +61,7 @@ export default function QuotesPage() {
       vatRate: settings.defaultVatRate,
       terms: settings.defaultTerms,
     });
-    router.push(`/quotes/${q.id}`);
+    navigateToEditor(router, `/quotes/${q.id}`);
   }
 
   return (
@@ -103,13 +104,17 @@ export default function QuotesPage() {
                     <TableRow
                       key={q.id}
                       className="cursor-pointer"
-                      onClick={() => router.push(`/quotes/${q.id}`)}
+                      onClick={() => navigateToEditor(router, `/quotes/${q.id}`)}
                     >
                       <TableCell className="font-mono font-medium">
                         <Link
                           href={`/quotes/${q.id}`}
                           className="hover:underline"
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            navigateToEditor(router, `/quotes/${q.id}`);
+                          }}
                         >
                           {q.number}
                         </Link>
